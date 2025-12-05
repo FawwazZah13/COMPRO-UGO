@@ -83,7 +83,7 @@ const ProductPage = () => {
 
 
     return (
-        <div className="py-10 bg-purple-900" id='product'>
+        <div className="py-10" id='product'>
 
             <div 
                 ref={titleRef} 
