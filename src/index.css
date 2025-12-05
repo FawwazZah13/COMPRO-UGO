@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@layer base {
+  html{
+    font-family: "Poppins", sans-serif;
+  }
+
+  body{
+     background: linear-gradient(to bottom, #7336A3,#50167E, #320457);
+  }
+ 
+}
+
+/* CSS Kustom untuk efek "Mengambang" */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(10px); /* Geser ke atas 15px */
+  }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite; /* Animasi berjalan selama 4 detik, ease-in-out, berulang terus */
+}
