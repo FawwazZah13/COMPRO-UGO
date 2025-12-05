@@ -3,17 +3,15 @@ import Produk1 from '../assets/images/produk1.jpg'
 import Produk2 from '../assets/images/produk2.jpg'
 import Produk3 from '../assets/images/produk3.jpg'
 
+// CUSTOM HOOK: useInView (Dipertahankan untuk animasi scroll)
 const useInView = (options) => {
     const [isVisible, setIsVisible] = useState(false);
     const elementRef = useRef(null);
 
     useEffect(() => {
-        // Mendefinisikan Intersection Observer
         const observer = new IntersectionObserver(([entry]) => {
-            // Ketika elemen terlihat (isIntersecting adalah true)
             if (entry.isIntersecting) {
                 setIsVisible(true);
-                // Hentikan observasi setelah terlihat agar animasi tidak terulang
                 observer.unobserve(entry.target); 
             }
         }, options); 
@@ -34,9 +32,48 @@ const useInView = (options) => {
     return [elementRef, isVisible];
 };
 
+// Komponen Pembungkus Item Produk (untuk mengelola state klik individual)
+const ProductItem = ({ image, title, price, sizeClass }) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    // Fungsi untuk memicu toggle pada klik
+    const toggleInfo = () => {
+        setIsOpen(!isOpen);
+    };
+
+    // Kelas untuk mengontrol visibilitas overlay/teks
+    const overlayClass = isOpen 
+        ? 'opacity-100' // Tampilkan jika diklik
+        : 'opacity-0';  // Sembunyikan jika tidak diklik (default)
+
+    // Gabungkan kelas hover (untuk desktop) dengan kelas klik (untuk mobile)
+    const combinedOverlayClass = `${overlayClass} group-hover:opacity-100`;
+
+    return (
+        <div
+            className={`group relative ${sizeClass} bg-cover bg-center overflow-hidden cursor-pointer rounded-lg transition duration-300 transform hover:scale-[1.02]`}
+            style={{ backgroundImage: `url(${image})` }}
+            onClick={toggleInfo} // Tambahkan event handler onClick
+        >
+            {/* Overlay */}
+            <div className={`absolute inset-0 bg-black/50 transition-all duration-300 ${combinedOverlayClass}`}></div>
+
+            {/* Text on click/hover */}
+            <div className={`absolute bottom-4 left-4 flex flex-col text-white transition-all duration-300 ${combinedOverlayClass}`}>
+                <h2 className={`font-bold ${sizeClass.includes('md:min-h') ? 'text-xl' : 'text-lg'}`}>{title}</h2>
+                <p className="text-sm">{price}</p>
+                {/* Tambahkan hint untuk mobile */}
+                {!isOpen && (
+                     <p className="text-xs mt-1 bg-white/20 px-2 py-0.5 rounded-full lg:hidden">Ketuk untuk detail</p>
+                )}
+            </div>
+        </div>
+    );
+};
+
+
 const ProductPage = () => {
     const [titleRef, titleInView] = useInView({ threshold: 0.1 });
-    
     const [gridRef, gridInView] = useInView({ threshold: 0.1 });
 
     const fadeClasses = (isInView) => 
@@ -46,7 +83,7 @@ const ProductPage = () => {
 
 
     return (
-        <div className="py-10" id='product'>
+        <div className="py-10 bg-purple-900" id='product'>
 
             <div 
                 ref={titleRef} 
@@ -72,47 +109,29 @@ const ProductPage = () => {
                     <div className="flex flex-col gap-6">
 
                         {/* PRODUK 1 */}
-                        <div
-                            className="group relative h-66 bg-cover bg-center overflow-hidden cursor-pointer rounded-lg" // Tambahkan rounded-lg
-                            style={{ backgroundImage: `url(${Produk1})` }}
-                        >
-                            {/* Efek Hover */}
-                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-
-                            {/* Text on hover */}
-                            <div className="absolute bottom-4 left-4 flex flex-col text-white opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                <h2 className="text-lg font-bold">LUMPIA UBI UNGU ORIGINAL</h2>
-                                <p className="text-sm">RP. 10.000 / 4PCS</p>
-                            </div>
-                        </div>
+                        <ProductItem 
+                            image={Produk1}
+                            title="LUMPIA UBI UNGU ORIGINAL"
+                            price="RP. 10.000 / 4PCS"
+                            sizeClass="h-66"
+                        />
 
                         {/* PRODUK 2 */}
-                        <div
-                            className="group relative h-66 bg-cover bg-center overflow-hidden cursor-pointer rounded-lg" // Tambahkan rounded-lg
-                            style={{ backgroundImage: `url(${Produk2})` }}
-                        >
-                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-
-                            <div className="absolute bottom-4 left-4 flex flex-col text-white opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                <h2 className="text-lg font-bold">LUMPIA UBI UNGU COKLAT</h2>
-                                <p className="text-sm">RP. 10.000 / 4PCS</p>
-                            </div>
-                        </div>
+                        <ProductItem 
+                            image={Produk2}
+                            title="LUMPIA UBI UNGU COKLAT"
+                            price="RP. 10.000 / 4PCS"
+                            sizeClass="h-66"
+                        />
                     </div>
 
                     {/* RIGHT SIDE (BIG ITEM) */}
-                    <div
-                        className="group relative h-66 md:h-full md:min-h-[360px] bg-cover bg-center overflow-hidden cursor-pointer rounded-lg" // Tambahkan rounded-lg
-                        style={{ backgroundImage: `url(${Produk3})` }}
-                    >
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-
-                        <div className="absolute bottom-4 left-4 flex flex-col text-white opacity-0 group-hover:opacity-100 transition-all duration-300">
-                            <h2 className="text-xl font-bold">LUMPIA UBI UNGU KEJU</h2>
-                            <p className="text-sm">RP. 10.000 / 4PCS</p>
-                        </div>
-                    </div>
-
+                    <ProductItem 
+                        image={Produk3}
+                        title="LUMPIA UBI UNGU KEJU"
+                        price="RP. 10.000 / 4PCS"
+                        sizeClass="h-66 md:h-full md:min-h-[360px]"
+                    />
                 </div>
             </div>
         </div>
